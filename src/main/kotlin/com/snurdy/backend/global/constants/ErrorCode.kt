@@ -174,5 +174,11 @@ enum class InquiryError(
     ALREADY_ANSWERED(HttpStatus.CONFLICT, "INQUIRY_E002", "답변이 등록된 문의는 수정하거나 삭제할 수 없습니다"),
     TOO_MANY_INQUIRIES(HttpStatus.TOO_MANY_REQUESTS, "INQUIRY_E003", "문의 작성 횟수를 초과했습니다. 잠시 후 다시 시도해주세요"),
     ANSWER_NOT_FOUND(HttpStatus.NOT_FOUND, "INQUIRY_E004", "등록된 답변이 없습니다"),
-    ANSWER_ALREADY_EXISTS(HttpStatus.CONFLICT, "INQUIRY_E005", "이미 답변이 등록된 문의입니다")
+    ANSWER_ALREADY_EXISTS(HttpStatus.CONFLICT, "INQUIRY_E005", "이미 답변이 등록된 문의입니다"),
+    NOT_MODIFIABLE(HttpStatus.CONFLICT, "INQUIRY_E006", "운영자가 확인 중이거나 답변이 등록된 문의는 수정하거나 삭제할 수 없습니다"),
+    INVALID_IMAGE_URL(HttpStatus.BAD_REQUEST, "INQUIRY_E007", "첨부할 수 없는 이미지입니다"),
+    NOT_CHECKING(HttpStatus.CONFLICT, "INQUIRY_E008", "확인중 상태인 문의만 답변할 수 있습니다"),
+    IMAGE_REQUIRED(HttpStatus.BAD_REQUEST, "INQUIRY_E009", "이미지 파일이 필요합니다"),
+    INVALID_IMAGE_FORMAT(HttpStatus.BAD_REQUEST, "INQUIRY_E010", "지원하지 않는 이미지 형식입니다 (jpg, jpeg, png, heic 만 허용)"),
+    IMAGE_TOO_LARGE(HttpStatus.PAYLOAD_TOO_LARGE, "INQUIRY_E011", "이미지 크기는 10MB 이하여야 합니다")
 }

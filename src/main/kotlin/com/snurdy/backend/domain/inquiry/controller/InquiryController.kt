@@ -1,12 +1,14 @@
 package com.snurdy.backend.domain.inquiry.controller
 
 import com.snurdy.backend.domain.inquiry.dto.CreateInquiryRequest
+import com.snurdy.backend.domain.inquiry.dto.InquiryImageUploadResponse
 import com.snurdy.backend.domain.inquiry.dto.InquiryDetailResponse
 import com.snurdy.backend.domain.inquiry.dto.InquiryListResponse
 import com.snurdy.backend.domain.inquiry.dto.UpdateInquiryRequest
 import com.snurdy.backend.domain.inquiry.service.InquiryService
 import com.snurdy.backend.global.constants.InquirySuccess
 import com.snurdy.backend.global.dto.response.ApiResponse
+import org.springframework.web.multipart.MultipartFile
 import org.springframework.web.bind.annotation.RestController
 import java.util.UUID
 
@@ -35,4 +37,7 @@ class InquiryController(
         inquiryService.deleteInquiry(userId, inquiryId)
         return ApiResponse.success(InquirySuccess.DELETE_INQUIRY)
     }
+
+    override fun uploadInquiryImage(userId: UUID, file: MultipartFile?): ApiResponse<InquiryImageUploadResponse> =
+        ApiResponse.success(InquirySuccess.UPLOAD_INQUIRY_IMAGE, inquiryService.uploadImage(userId, file))
 }

@@ -10,6 +10,8 @@ import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import jakarta.persistence.Version
+import org.hibernate.annotations.JdbcTypeCode
+import org.hibernate.type.SqlTypes
 import java.time.Instant
 import java.util.UUID
 
@@ -32,6 +34,10 @@ class InquiryEntity(
     @Column(name = "content", nullable = false, length = MAX_CONTENT_LENGTH)
     var content: String,
 
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "image_urls", nullable = false, columnDefinition = "JSON")
+    var imageUrls: List<String> = emptyList(),
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
     var status: InquiryStatus = InquiryStatus.WAITING,
@@ -50,12 +56,23 @@ class InquiryEntity(
 
     fun isAnswered(): Boolean = status == InquiryStatus.ANSWERED
 
-    fun hasSameCategoryAndContent(category: InquiryCategory, content: String): Boolean =
-        this.category == category && this.content == content
+    fun isChecking(): Boolean = status == InquiryStatus.CHECKING
 
-    fun updateCategoryAndContent(category: InquiryCategory, content: String) {
+    fun isEditable(): Boolean = status == InquiryStatus.WAITING
+
+    fun isDeletable(): Boolean = status == InquiryStatus.WAITING
+
+    fun hasSameContent(category: InquiryCategory, content: String, imageUrls: List<String>): Boolean =
+        this.category == category && this.content == content && this.imageUrls == imageUrls
+
+    fun update(category: InquiryCategory, content: String, imageUrls: List<String>) {
         this.category = category
         this.content = content
+        this.imageUrls = imageUrls
+    }
+
+    fun markChecking() {
+        this.status = InquiryStatus.CHECKING
     }
 
     fun markAnswered() {

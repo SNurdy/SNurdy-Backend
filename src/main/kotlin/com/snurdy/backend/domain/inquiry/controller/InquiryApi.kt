@@ -3,6 +3,7 @@ package com.snurdy.backend.domain.inquiry.controller
 import com.snurdy.backend.domain.inquiry.docs.InquirySwaggerDescription
 import com.snurdy.backend.domain.inquiry.dto.CreateInquiryRequest
 import com.snurdy.backend.domain.inquiry.dto.InquiryDetailResponse
+import com.snurdy.backend.domain.inquiry.dto.InquiryImageUploadResponse
 import com.snurdy.backend.domain.inquiry.dto.InquiryListResponse
 import com.snurdy.backend.domain.inquiry.dto.UpdateInquiryRequest
 import com.snurdy.backend.global.docs.ApiErrorCodes
@@ -21,6 +22,9 @@ import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseStatus
+import org.springframework.web.bind.annotation.RequestPart
+import org.springframework.http.MediaType
+import org.springframework.web.multipart.MultipartFile
 import java.util.UUID
 
 @Tag(
@@ -72,4 +76,13 @@ interface InquiryApi {
         @CurrentUserId userId: UUID,
         @PathVariable inquiryId: Long
     ): ApiResponse<Unit>
+
+    @Operation(summary = InquirySwaggerDescription.UPLOAD_INQUIRY_IMAGE_SUMMARY)
+    @ApiSuccessCode("INQUIRY_S011")
+    @ApiErrorCodes("INQUIRY_E009", "INQUIRY_E010", "INQUIRY_E011")
+    @PostMapping("/images", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
+    fun uploadInquiryImage(
+        @CurrentUserId userId: UUID,
+        @RequestPart("file") file: MultipartFile?
+    ): ApiResponse<InquiryImageUploadResponse>
 }

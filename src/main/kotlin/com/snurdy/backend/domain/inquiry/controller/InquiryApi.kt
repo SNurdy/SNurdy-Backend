@@ -5,7 +5,6 @@ import com.snurdy.backend.domain.inquiry.dto.CreateInquiryRequest
 import com.snurdy.backend.domain.inquiry.dto.InquiryDetailResponse
 import com.snurdy.backend.domain.inquiry.dto.InquiryImageUploadResponse
 import com.snurdy.backend.domain.inquiry.dto.InquiryListResponse
-import com.snurdy.backend.domain.inquiry.dto.UpdateInquiryRequest
 import com.snurdy.backend.global.docs.ApiErrorCodes
 import com.snurdy.backend.global.docs.ApiSuccessCode
 import com.snurdy.backend.global.dto.response.ApiResponse
@@ -56,16 +55,6 @@ interface InquiryApi {
     fun getInquiry(
         @CurrentUserId userId: UUID,
         @PathVariable inquiryId: Long
-    ): ApiResponse<InquiryDetailResponse>
-
-    @Operation(summary = InquirySwaggerDescription.UPDATE_INQUIRY_SUMMARY)
-    @ApiSuccessCode("INQUIRY_S004")
-    @ApiErrorCodes("INQUIRY_E001", "INQUIRY_E002", "INQUIRY_E003")
-    @PutMapping("/{inquiryId}")
-    fun updateInquiry(
-        @CurrentUserId userId: UUID,
-        @PathVariable inquiryId: Long,
-        @RequestBody @Valid request: UpdateInquiryRequest
     ): ApiResponse<InquiryDetailResponse>
 
     @Operation(summary = InquirySwaggerDescription.DELETE_INQUIRY_SUMMARY)

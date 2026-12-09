@@ -32,21 +32,6 @@ data class CreateInquiryRequest(
     val imageUrls: List<String> = emptyList()
 )
 
-@Schema(description = InquirySwaggerDescription.UPDATE_INQUIRY_REQUEST)
-data class UpdateInquiryRequest(
-    @field:Schema(description = InquirySwaggerDescription.INQUIRY_CATEGORY, example = InquirySwaggerExample.INQUIRY_CATEGORY)
-    val category: InquiryCategory,
-
-    @field:NotBlank(message = "문의 내용이 비어 있을 수 없습니다")
-    @field:CodePointSize(max = InquiryEntity.MAX_CONTENT_LENGTH, message = "문의 내용은 최대 1000자까지 입력할 수 있습니다")
-    @field:Schema(description = InquirySwaggerDescription.INQUIRY_REQUEST_CONTENT, example = InquirySwaggerExample.INQUIRY_CONTENT)
-    val content: String,
-
-    @field:Size(max = 3, message = "이미지는 최대 3장까지 첨부할 수 있습니다")
-    @field:Schema(description = InquirySwaggerDescription.INQUIRY_IMAGE_URLS)
-    val imageUrls: List<String> = emptyList()
-)
-
 @Schema(description = InquirySwaggerDescription.INQUIRY_ANSWER)
 data class InquiryAnswerResponse(
     @field:Schema(description = InquirySwaggerDescription.INQUIRY_ANSWER_CONTENT, example = InquirySwaggerExample.INQUIRY_ANSWER_CONTENT)
@@ -109,9 +94,6 @@ data class InquiryDetailResponse(
     @field:Schema(description = InquirySwaggerDescription.INQUIRY_STATUS, example = InquirySwaggerExample.INQUIRY_STATUS)
     val status: InquiryStatus,
 
-    @field:Schema(description = InquirySwaggerDescription.INQUIRY_EDITABLE, example = InquirySwaggerExample.INQUIRY_EDITABLE)
-    val editable: Boolean,
-
     @field:Schema(description = InquirySwaggerDescription.INQUIRY_DELETABLE, example = InquirySwaggerExample.INQUIRY_DELETABLE)
     val deletable: Boolean,
 
@@ -131,7 +113,6 @@ fun InquiryEntity.toDetail(answer: InquiryAnswerEntity?): InquiryDetailResponse 
         category = category,
         content = content,
         status = status,
-        editable = isEditable(),
         deletable = isDeletable(),
         imageUrls = imageUrls,
         answer = answer?.toResponse(),

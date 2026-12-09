@@ -13,7 +13,7 @@ data class InquiryMailContent(
     val body: String
 )
 
-fun InquiryMailOutboxEntity.toMailContent(authorId: UUID?, subjectPrefix: String): InquiryMailContent {
+fun InquiryMailOutboxEntity.toMailContent(authorId: UUID?, imageUrls: List<String>, subjectPrefix: String): InquiryMailContent {
     val updatedTag = if (mailType == InquiryMailType.UPDATED) "[${mailType.label}]" else ""
     val subjectPreview = content.toSingleLine().truncateByCodePoints(SUBJECT_PREVIEW_LENGTH)
     val receivedAt = MAIL_TIME_FORMATTER.format(checkNotNull(createdAt))
@@ -28,7 +28,8 @@ fun InquiryMailOutboxEntity.toMailContent(authorId: UUID?, subjectPrefix: String
             "작성자: ${authorId ?: "탈퇴한 사용자"}",
             "",
             content
-        ).joinToString("\n")
+        ).plus(if (imageUrls.isEmpty()) emptyList() else listOf("", "첨부 이미지:") + imageUrls)
+            .joinToString("\n")
     )
 }
 

@@ -29,8 +29,8 @@ class InquiryMailDeliveryService(
         }
         if (outbox.isSent()) return
 
-        val authorId = inquiryRepository.findByIdOrNull(outbox.inquiryId)?.userId
-        val content = outbox.toMailContent(authorId, inquiryProperties.mail.subjectPrefix)
+        val inquiry = inquiryRepository.findByIdOrNull(outbox.inquiryId)
+        val content = outbox.toMailContent(inquiry?.userId, inquiry?.imageUrls.orEmpty(), inquiryProperties.mail.subjectPrefix)
 
         try {
             inquiryMailSender.sendMail(content)

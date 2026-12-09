@@ -4,7 +4,6 @@ import com.snurdy.backend.domain.inquiry.dto.CreateInquiryRequest
 import com.snurdy.backend.domain.inquiry.dto.InquiryDetailResponse
 import com.snurdy.backend.domain.inquiry.dto.InquiryImageUploadResponse
 import com.snurdy.backend.domain.inquiry.dto.InquiryListResponse
-import com.snurdy.backend.domain.inquiry.dto.UpdateInquiryRequest
 import com.snurdy.backend.domain.inquiry.dto.toDetail
 import com.snurdy.backend.domain.inquiry.dto.toEntity
 import com.snurdy.backend.domain.inquiry.dto.toSummary
@@ -66,31 +65,10 @@ class InquiryService(
     }
 
     @Transactional
-    fun updateInquiry(userId: UUID, inquiryId: Long, request: UpdateInquiryRequest): InquiryDetailResponse {
-        val inquiry = inquiryRepository.findByIdAndUserIdAndDeletedAtIsNull(inquiryId, userId)
-            ?: throw ApiException(InquiryError.NOT_FOUND)
-        if (!inquiry.isEditable()) throw ApiException(InquiryError.NOT_MODIFIABLE)
-
-        val content = request.content.trim()
-        // 내용이 같으면 수정 메일이 중복으로 가지 않도록 아무것도 하지 않는다
-        if (inquiry.hasSameContent(request.category, content, request.imageUrls)) {
-            return inquiry.toDetail(answer = null)
-        }
-
-        validateImageUrls(userId, request.imageUrls)
-        inquiryRateLimiter.checkMailSendingAllowed(userId)
-        // TODO: 수정으로 빠진 이미지의 S3 객체 삭제 여부 미정
-        inquiry.update(request.category, content, request.imageUrls)
-        flushWithAnswerConflictCheck()
-        requestInquiryMail(inquiry, InquiryMailType.UPDATED)
-        return inquiry.toDetail(answer = null)
-    }
-
-    @Transactional
     fun deleteInquiry(userId: UUID, inquiryId: Long) {
         val inquiry = inquiryRepository.findByIdAndUserIdAndDeletedAtIsNull(inquiryId, userId)
             ?: throw ApiException(InquiryError.NOT_FOUND)
-        if (!inquiry.isDeletable()) throw ApiException(InquiryError.NOT_MODIFIABLE)
+        if (!inquiry.isDeletable()) throw ApiException(InquiryError.ALREADY_ANSWERED)
 
         // TODO: 문의 삭제 시 첨부 이미지 S3 객체 삭제 여부 미정
         inquiry.softDelete(clock.instant())
@@ -102,7 +80,7 @@ class InquiryService(
         try {
             inquiryRepository.flush()
         } catch (e: OptimisticLockingFailureException) {
-            throw ApiException(InquiryError.NOT_MODIFIABLE, cause = e)
+            throw ApiException(InquiryError.ALREADY_ANSWERED, cause = e)
         }
     }
 
@@ -145,7 +123,7 @@ class InquiryService(
         )
         val isValid = imageUrls.distinct().size == imageUrls.size && imageUrls.all { url ->
             val uri = runCatching { URI(url) }.getOrNull() ?: return@all false
-            uri.scheme == "https" &&
+                    uri.scheme == "https" &&
                     uri.host.orEmpty().startsWith("${s3Properties.bucket}.s3.") &&
                     uri.host.orEmpty().endsWith(".amazonaws.com") &&
                     ownPath.matches(uri.rawPath.orEmpty())

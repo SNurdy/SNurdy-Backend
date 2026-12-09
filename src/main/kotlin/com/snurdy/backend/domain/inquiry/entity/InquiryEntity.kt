@@ -56,24 +56,7 @@ class InquiryEntity(
 
     fun isAnswered(): Boolean = status == InquiryStatus.ANSWERED
 
-    fun isChecking(): Boolean = status == InquiryStatus.CHECKING
-
-    fun isEditable(): Boolean = status == InquiryStatus.WAITING
-
     fun isDeletable(): Boolean = status == InquiryStatus.WAITING
-
-    fun hasSameContent(category: InquiryCategory, content: String, imageUrls: List<String>): Boolean =
-        this.category == category && this.content == content && this.imageUrls == imageUrls
-
-    fun update(category: InquiryCategory, content: String, imageUrls: List<String>) {
-        this.category = category
-        this.content = content
-        this.imageUrls = imageUrls
-    }
-
-    fun markChecking() {
-        this.status = InquiryStatus.CHECKING
-    }
 
     fun markAnswered() {
         this.status = InquiryStatus.ANSWERED

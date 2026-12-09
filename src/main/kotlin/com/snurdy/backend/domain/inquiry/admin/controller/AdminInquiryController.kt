@@ -22,9 +22,4 @@ class AdminInquiryController(
             InquirySuccess.CREATE_INQUIRY_ANSWER,
             adminInquiryService.createInquiryAnswer(adminUserId, inquiryId, request)
         )
-
-    override fun checkInquiry(inquiryId: Long): ApiResponse<Unit> {
-        adminInquiryService.checkInquiry(inquiryId)
-        return ApiResponse.success(InquirySuccess.CHECK_INQUIRY)
-    }
 }

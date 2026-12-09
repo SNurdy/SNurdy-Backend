@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseStatus
+import org.springframework.web.bind.annotation.PatchMapping
 import java.util.UUID
 
 @Tag(
@@ -24,6 +25,12 @@ import java.util.UUID
 )
 @RequestMapping("/v2/admin/inquiries")
 interface AdminInquiryApi {
+
+    @Operation(summary = InquirySwaggerDescription.CHECK_INQUIRY_SUMMARY)
+    @ApiSuccessCode("INQUIRY_S010")
+    @ApiErrorCodes("INQUIRY_E001", "INQUIRY_E005")
+    @PatchMapping("/{inquiryId}/checking")
+    fun checkInquiry(@PathVariable inquiryId: Long): ApiResponse<Unit>
 
     @Operation(summary = InquirySwaggerDescription.CREATE_INQUIRY_ANSWER_SUMMARY)
     @ApiSuccessCode("INQUIRY_S008")

@@ -32,4 +32,12 @@ class AdminInquiryService(
         inquiry.markAnswered()
         return answer.toResponse()
     }
+
+    @Transactional
+    fun checkInquiry(inquiryId: Long) {
+        val inquiry = inquiryRepository.findByIdAndDeletedAtIsNull(inquiryId)
+            ?: throw ApiException(InquiryError.NOT_FOUND)
+        if (inquiry.isAnswered()) throw ApiException(InquiryError.ANSWER_ALREADY_EXISTS)
+        inquiry.markChecking()
+    }
 }

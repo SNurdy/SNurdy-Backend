@@ -9,7 +9,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties
 data class S3Properties(
     val bucket: String,
     val objectPrefix: String = "",
-    val profileImageMaxSizeBytes: Long = DEFAULT_PROFILE_IMAGE_MAX_SIZE_BYTES
+    val profileImageMaxSizeBytes: Long = DEFAULT_PROFILE_IMAGE_MAX_SIZE_BYTES,
+    val inquiryImageMaxSizeBytes: Long = DEFAULT_INQUIRY_IMAGE_MAX_SIZE_BYTES
 ) {
 
     fun resolveKey(domainFolder: String, filename: String): String =
@@ -17,5 +18,6 @@ data class S3Properties(
 
     companion object {
         private const val DEFAULT_PROFILE_IMAGE_MAX_SIZE_BYTES: Long = 5 * 1024 * 1024
+        private const val DEFAULT_INQUIRY_IMAGE_MAX_SIZE_BYTES: Long = 10 * 1024 * 1024
     }
 }

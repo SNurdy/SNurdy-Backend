@@ -175,8 +175,8 @@ enum class InquiryError(
     TOO_MANY_INQUIRIES(HttpStatus.TOO_MANY_REQUESTS, "INQUIRY_E003", "문의 작성 횟수를 초과했습니다. 잠시 후 다시 시도해주세요"),
     ANSWER_NOT_FOUND(HttpStatus.NOT_FOUND, "INQUIRY_E004", "등록된 답변이 없습니다"),
     ANSWER_ALREADY_EXISTS(HttpStatus.CONFLICT, "INQUIRY_E005", "이미 답변이 등록된 문의입니다"),
-    INVALID_IMAGE_URL(HttpStatus.BAD_REQUEST, "INQUIRY_E007", "첨부할 수 없는 이미지입니다"),
-    IMAGE_REQUIRED(HttpStatus.BAD_REQUEST, "INQUIRY_E009", "이미지 파일이 필요합니다"),
+    TOO_MANY_IMAGES(HttpStatus.BAD_REQUEST, "INQUIRY_E007", "이미지는 최대 3장까지 첨부할 수 있습니다"),
+    EMPTY_IMAGE(HttpStatus.BAD_REQUEST, "INQUIRY_E009", "빈 이미지 파일은 첨부할 수 없습니다"),
     INVALID_IMAGE_FORMAT(HttpStatus.BAD_REQUEST, "INQUIRY_E010", "지원하지 않는 이미지 형식입니다 (jpg, jpeg, png, heic 만 허용)"),
     IMAGE_TOO_LARGE(HttpStatus.PAYLOAD_TOO_LARGE, "INQUIRY_E011", "이미지 크기는 10MB 이하여야 합니다")
 }

@@ -11,7 +11,6 @@ import com.snurdy.backend.global.extension.truncateWithEllipsis
 import com.snurdy.backend.global.validation.CodePointSize
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.NotBlank
-import jakarta.validation.constraints.Size
 import java.time.Instant
 import java.util.UUID
 
@@ -25,11 +24,7 @@ data class CreateInquiryRequest(
     @field:NotBlank(message = "문의 내용이 비어 있을 수 없습니다")
     @field:CodePointSize(max = InquiryEntity.MAX_CONTENT_LENGTH, message = "문의 내용은 최대 1000자까지 입력할 수 있습니다")
     @field:Schema(description = InquirySwaggerDescription.INQUIRY_REQUEST_CONTENT, example = InquirySwaggerExample.INQUIRY_CONTENT)
-    val content: String,
-
-    @field:Size(max = 3, message = "이미지는 최대 3장까지 첨부할 수 있습니다")
-    @field:Schema(description = InquirySwaggerDescription.INQUIRY_IMAGE_URLS)
-    val imageUrls: List<String> = emptyList()
+    val content: String
 )
 
 @Schema(description = InquirySwaggerDescription.INQUIRY_ANSWER)
@@ -119,16 +114,10 @@ fun InquiryEntity.toDetail(answer: InquiryAnswerEntity?): InquiryDetailResponse 
         createdAt = createdAt
     )
 
-fun CreateInquiryRequest.toEntity(userId: UUID): InquiryEntity =
+fun CreateInquiryRequest.toEntity(userId: UUID, imageUrls: List<String>): InquiryEntity =
     InquiryEntity(
         userId = userId,
         category = category,
         content = content.trim(),
         imageUrls = imageUrls
     )
-
-@Schema(description = InquirySwaggerDescription.INQUIRY_IMAGE_UPLOAD_RESPONSE)
-data class InquiryImageUploadResponse(
-    @field:Schema(description = InquirySwaggerDescription.INQUIRY_IMAGE_URL, example = InquirySwaggerExample.INQUIRY_IMAGE_URL)
-    val imageUrl: String
-)

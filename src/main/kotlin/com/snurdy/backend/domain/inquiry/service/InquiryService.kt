@@ -2,7 +2,6 @@ package com.snurdy.backend.domain.inquiry.service
 
 import com.snurdy.backend.domain.inquiry.dto.CreateInquiryRequest
 import com.snurdy.backend.domain.inquiry.dto.InquiryDetailResponse
-import com.snurdy.backend.domain.inquiry.dto.InquiryImageUploadResponse
 import com.snurdy.backend.domain.inquiry.dto.InquiryListResponse
 import com.snurdy.backend.domain.inquiry.dto.toDetail
 import com.snurdy.backend.domain.inquiry.dto.toEntity
@@ -23,7 +22,6 @@ import org.springframework.dao.OptimisticLockingFailureException
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
-import java.net.URI
 import java.time.Clock
 import java.util.UUID
 
@@ -40,10 +38,13 @@ class InquiryService(
 ) {
 
     @Transactional
-    fun createInquiry(userId: UUID, request: CreateInquiryRequest): InquiryDetailResponse {
-        validateImageUrls(userId, request.imageUrls)
+    fun createInquiry(userId: UUID, request: CreateInquiryRequest, images: List<MultipartFile>): InquiryDetailResponse {
+        if (images.size > MAX_IMAGE_COUNT) throw ApiException(InquiryError.TOO_MANY_IMAGES)
+        val extensions = images.map { validateImage(it) }
         inquiryRateLimiter.checkMailSendingAllowed(userId)
-        val inquiry = inquiryRepository.save(request.toEntity(userId))
+
+        val imageUrls = images.zip(extensions) { image, extension -> uploadImage(userId, image, extension) }
+        val inquiry = inquiryRepository.save(request.toEntity(userId, imageUrls))
         requestInquiryMail(inquiry, InquiryMailType.CREATED)
         return inquiry.toDetail(answer = null)
     }
@@ -70,7 +71,6 @@ class InquiryService(
             ?: throw ApiException(InquiryError.NOT_FOUND)
         if (!inquiry.isDeletable()) throw ApiException(InquiryError.ALREADY_ANSWERED)
 
-        // TODO: 문의 삭제 시 첨부 이미지 S3 객체 삭제 여부 미정
         inquiry.softDelete(clock.instant())
         flushWithAnswerConflictCheck()
     }
@@ -84,19 +84,19 @@ class InquiryService(
         }
     }
 
-    fun uploadImage(userId: UUID, image: MultipartFile?): InquiryImageUploadResponse {
-        if (image == null || image.isEmpty) throw ApiException(InquiryError.IMAGE_REQUIRED)
+    private fun validateImage(image: MultipartFile): String {
+        if (image.isEmpty) throw ApiException(InquiryError.EMPTY_IMAGE)
         if (image.size > s3Properties.inquiryImageMaxSizeBytes) throw ApiException(InquiryError.IMAGE_TOO_LARGE)
-        val extension = resolveAllowedExtension(image)
+        return resolveAllowedExtension(image)
+    }
 
-        val url = s3StorageService.upload(
+    private fun uploadImage(userId: UUID, image: MultipartFile, extension: String): String =
+        s3StorageService.upload(
             domainFolder = INQUIRY_IMAGE_FOLDER,
             filename = "${userId}/${UUID.randomUUID()}.${extension}",
             inputStream = image.inputStream,
             contentType = image.contentType ?: "image/${extension}"
         )
-        return InquiryImageUploadResponse(imageUrl = url)
-    }
 
     private fun resolveAllowedExtension(image: MultipartFile): String {
         val byContentType = when (image.contentType?.lowercase()) {
@@ -117,20 +117,6 @@ class InquiryService(
         return byContentType
     }
 
-    private fun validateImageUrls(userId: UUID, imageUrls: List<String>) {
-        val ownPath = Regex(
-            Regex.escape("/" + s3Properties.resolveKey(INQUIRY_IMAGE_FOLDER, "${userId}/")) + "[0-9a-f-]{36}\\.(jpg|png|heic)"
-        )
-        val isValid = imageUrls.distinct().size == imageUrls.size && imageUrls.all { url ->
-            val uri = runCatching { URI(url) }.getOrNull() ?: return@all false
-                    uri.scheme == "https" &&
-                    uri.host.orEmpty().startsWith("${s3Properties.bucket}.s3.") &&
-                    uri.host.orEmpty().endsWith(".amazonaws.com") &&
-                    ownPath.matches(uri.rawPath.orEmpty())
-        }
-        if (!isValid) throw ApiException(InquiryError.INVALID_IMAGE_URL)
-    }
-
     private fun requestInquiryMail(inquiry: InquiryEntity, mailType: InquiryMailType) {
         val outbox = inquiryMailOutboxRepository.save(
             InquiryMailOutboxEntity(
@@ -145,5 +131,6 @@ class InquiryService(
 
     companion object {
         private const val INQUIRY_IMAGE_FOLDER = "inquiry"
+        private const val MAX_IMAGE_COUNT = 3
     }
 }

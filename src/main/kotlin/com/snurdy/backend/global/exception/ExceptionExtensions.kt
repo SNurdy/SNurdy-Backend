@@ -27,7 +27,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.MissingServletRequestParameterException
 import org.springframework.web.method.annotation.HandlerMethodValidationException
 import org.springframework.web.multipart.MaxUploadSizeExceededException
-import org.springframework.http.HttpStatus
+import org.springframework.web.multipart.support.MissingServletRequestPartException
 import org.springframework.web.HttpMediaTypeNotAcceptableException
 import org.springframework.web.HttpMediaTypeNotSupportedException
 import org.springframework.web.bind.MissingRequestHeaderException
@@ -68,6 +68,10 @@ fun Throwable.toApiException(): ApiException = when (this) {
     // 파라미터 누락 - 어떤 파라미터인지 알려줌
     is MissingServletRequestParameterException ->
         ApiException(CommonError.BAD_REQUEST, "필수 파라미터 누락: ${this.parameterName}")
+
+    // multipart 파트 누락 - 어떤 파트인지 알려줌
+    is MissingServletRequestPartException ->
+        ApiException(CommonError.BAD_REQUEST, "필수 파트 누락: ${this.requestPartName}")
 
     // 헤더 누락 - 어떤 헤더인지 알려줌
     is MissingRequestHeaderException ->
